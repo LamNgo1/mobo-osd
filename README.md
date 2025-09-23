@@ -32,13 +32,13 @@ The above command only list required arguments. Please check the following table
 
 | Flag &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;| Description |
 | --- | --- | 
-| -f | A string to specify the objective function, e.g., zdt1, dtlz2, vlmop2, speed-reducer, car-impact, water-planning, etc. See ```_test_functions/get_function.py``` for more options. |
-| -d | An integer to specify the objective function input dimensionality. Only required for scalable synthetic functions, e.g., dtlz2, zdt1, etc. See ```_test_functions/get_function.py``` for more options. |
-| -m | An integer to specify the number of objectives. Only required for some synthetic functions, e.g., dtlz2, etc. See ```_test_functions/get_function.py``` for more options. |
+| -f | A string to specify the objective function. Examples from the paper include ```zdt1```, ```dtlz2```, ```vlmop2```, ```speed-reducer```, ```car-impact```, ```marine-design```, and ```water-planning```. See ```_test_functions/get_function.py``` for more options. |
+| -d | An integer to specify the objective function input dimensionality. Only required for scalable synthetic functions, e.g., ```dtlz2```, ```zdt1```. See ```_test_functions/get_function.py``` for more options. |
+| -m | An integer to specify the number of objectives. Only required for some synthetic functions, e.g., ```dtlz2```. See ```_test_functions/get_function.py``` for more options. |
 | -n | An integer to specify the iteration budget. |
-| -b | (Optional) An integer to specify the batch size. Default value is ```10``` |
-| --n_beta | (Optional) An integer to specify the number of discretized points on the approximated CHIM. Default value is ```20``` |
-| --n_init | (Optional) An integer to specify the number of random initialization. Default value is ```20``` |
+| -b | (Optional) An integer to specify the batch size. Default value is ```10```. |
+| --n_beta | (Optional) An integer to specify the number of discretized points on the approximated CHIM. Default value is ```20```. |
+| --n_init | (Optional) An integer to specify the number of random initialization. Default value is ```20```. |
 | --seed | (Optional) An integer to specify the random seed for random number generator. Default is ```1```. |
 
 
