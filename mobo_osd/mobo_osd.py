@@ -275,7 +275,7 @@ class MOBO_OSD:
         observed_f_virtual = deepcopy(self.observed_f_scaled)
         observed_x_virtual = deepcopy(self.observed_x)
         for i in range(self.batch_size):
-            logging.info(f'*** Start batch: {i+1}/{self.batch_size}: ***')
+            logging.info(f'\t*** Start batch: {i+1}/{self.batch_size}: ***')
             start_time = time.time()
             assert candidate_x.shape[0] == labels.shape[0]
             if len(x_vals) > 0:
@@ -285,7 +285,7 @@ class MOBO_OSD:
             if len(candidate_x) == 0:
                 candidate_x = deepcopy(candidate_x_remain)
             candidate_f = estimate_mean_and_std(candidate_x, model_list_virtual)[0]
-            logging.info(f'Retrain GP and Estimate mean and std: {time.time() - start_time:.2f}s')
+            logging.info(f'\tRetrain GP and Estimate mean and std: {time.time() - start_time:.2f}s')
             start_hvc = time.time()
             qehvi_ref_point = -torch.tensor(objective_ref_point, dtype=torch.double)
             partitioning = FastNondominatedPartitioning(
@@ -304,7 +304,7 @@ class MOBO_OSD:
                 hvc_i = qHVI(xx.unsqueeze(1)).detach().cpu().numpy()
                 hvc = np.concatenate([hvc, hvc_i])
             # hvc = _qHVI(torch.tensor(_candidate_x, dtype=torch.double).unsqueeze(1).to(device=device)).detach().cpu().numpy()
-            logging.info(f'HVI computation: {time.time() - start_hvc:.2f}s')
+            logging.info(f'\tHVI computation: {time.time() - start_hvc:.2f}s')
             if np.sum(hvc) == 0:
                 idx_best = np.random.choice(candidate_f.shape[0])
             else:
@@ -321,12 +321,13 @@ class MOBO_OSD:
             candidate_f = candidate_f[idx_to_keep]
             labels = labels[idx_to_keep]
             candidate_x_remain = np.delete(candidate_x_remain, idx_best, axis=0)
-            logging.info(f'End batch {i+1}/{self.batch_size}: {time.time() - start_time:.2f}s')
+            logging.info(f'\tEnd batch {i+1}/{self.batch_size}: {time.time() - start_time:.2f}s')
     
         return np.array(x_vals), np.array(f_vals)
 
     def run_optimization(self):
         tmp.set_start_method('spawn', force=True)
+        start_run = time.time()
 
         # Draw random initial points
         x_init = draw_sobol_samples(
@@ -337,9 +338,11 @@ class MOBO_OSD:
         f_init, _ = self.objective_function(x_init)
         self.observed_x = np.vstack((self.observed_x, x_init))
         self.observed_f = np.vstack((self.observed_f, f_init))
+        logging.info(f'Initialization: {time.time() - start_run:.2f}s')
 
         # Main optimization loop
         while len(self.observed_x) < self.n_maxeval:
+            start_iter = time.time()
             # scale output to zero mean and unit variance
             y_scaler = StandardScaler()
             y_scaler.fit(self.observed_f)
@@ -351,11 +354,15 @@ class MOBO_OSD:
             ortho_search_directions = self._compute_osd(boundary_points)
             convex_points = get_reference_directions("energy", self.num_objectives, self.n_beta, seed=np.random.randint(1e6))
             all_u_beta_points = np.dot(convex_points, boundary_points)
+            logging.info(f'Iter {len(self.observed_f)}/{self.n_maxeval} - Approximate CHIM: {time.time() - start_iter:.2f}s')
+            check_point = time.time()
 
             # Train GP models
             model_list = train_gp(self.observed_x, self.observed_f_scaled)
+            logging.info(f'Iter {len(self.observed_f)}/{self.n_maxeval} - Train GP: {time.time() - check_point:.2f}s')
+            check_point = time.time()
 
-            # Do parallel optimization for osd-subproblems
+            # Do parallel optimization for mobo-osd-subproblems
             if os.environ.get('SLURM_CPUS_PER_TASK') is not None:
                 ncpus = int(os.environ['SLURM_CPUS_PER_TASK'])
             else:
@@ -391,6 +398,8 @@ class MOBO_OSD:
             x_samples_all = np.vstack(all_candidates)
             y_samples_all = estimate_mean_and_std(x_samples_all, model_list)[0]
             idx_patch = np.hstack(all_idx).tolist()
+            logging.info(f'Iter {len(self.observed_f)}/{self.n_maxeval} - Solve MOBO-OSD subproblems: {time.time() - check_point:.2f}s')
+            check_point = time.time()
             
             # Update Pareto Front Estimation set
             pfs = ParetoEstimationSet(
@@ -402,11 +411,12 @@ class MOBO_OSD:
             )
             pfs.insert_data(x_samples_all, y_samples_all, idx_patch)
             pfs.update_cell()
-            logging.info(f'{len(self.observed_f_scaled)}/{self.n_maxeval}: pfs.n_empty_cells: {pfs.n_empty_cells}')
             # Get the Estimated Pareto Set
             approx_x = np.concatenate([pfs_x for pfs_x in pfs.x if len(pfs_x) > 0], axis=0)
             approx_y = np.concatenate([pfs_y for pfs_y in pfs.y if len(pfs_y) > 0], axis=0)
             labels = np.concatenate([pfs_id for pfs_id in pfs.ids if len(pfs_id) > 0], axis=0)
+            logging.info(f'Iter {len(self.observed_f)}/{self.n_maxeval} - Pareto Front Estimation: {time.time() - check_point:.2f}s')
+            check_point = time.time()
 
             # Use qHVI to select points from the Estimated Pareto Set
             if len(approx_x) < self.batch_size:
@@ -425,6 +435,8 @@ class MOBO_OSD:
                     objective_ref_point,
                 )
                 pred_means, pred_stds = estimate_mean_and_std(np.atleast_2d(x_val), model_list)
+            logging.info(f'Iter {len(self.observed_f)}/{self.n_maxeval} - Aqf HVI: {time.time() - check_point:.2f}s')
+            check_point = time.time()
 
             # Evaluate the selected points, and add to the observation history
             f_val, _ = self.objective_function(np.atleast_2d(x_val))
@@ -432,6 +444,6 @@ class MOBO_OSD:
             self.observed_f = np.vstack((self.observed_f, f_val))
             # Compute and print hypervolume (non-scaled objective value)
             hv_pymoo = Hypervolume(ref_point=self.objective_function.ref_point)
-            logging.info(f"{len(self.observed_f)}/{self.n_maxeval}: HV={hv_pymoo(self.observed_f.squeeze()) :.4f}")
+            logging.info(f"##### [FINISH] Observed {len(self.observed_f)}/{self.n_maxeval} - HV={hv_pymoo(self.observed_f.squeeze()) :.4f}, iter time: {time.time() - start_iter:.2f}s #####\n")
             ...
         return self.observed_x, self.observed_f

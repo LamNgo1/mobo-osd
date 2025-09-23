@@ -27,8 +27,9 @@ if __name__ == "__main__":
 
     set_seed(seed)
     logging.root.setLevel(logging.INFO)
-    logging.getLogger('').addHandler(logging.StreamHandler(sys.stdout))   
-
+    logging.getLogger('').addHandler(logging.StreamHandler(sys.stdout))
+    logging.info(f'Running MOBO-OSD with {objective_function.name} D={objective_function.input_dims}, M={objective_function.num_objectives}, n_init={N_INIT}, n_beta={n_beta}, batch_size={batch}, n_maxeval={max_evals}')
+   
     mobo_osd = MOBO_OSD(
         objective_function=objective_function,
         n_maxeval=max_evals,
