@@ -33,8 +33,8 @@ The above command only list required arguments. Please check the following table
 | Flag &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;| Description |
 | --- | --- | 
 | -f | A string to specify the objective function, e.g., zdt1, dtlz2, vlmop2, speed-reducer, car-impact, water-planning, etc. See ```_test_functions/get_function.py``` for more options. |
-| -d | An integer to specify the objective function input dimensionality. Only works for scalable synthetic functions, e.g., dtlz2, zdt1, etc. See ```_test_functions/get_function.py``` for more options. |
-| -m | An integer to specify the number of objectives. Only works for some synthetic functions, e.g., dtlz2, etc. See ```_test_functions/get_function.py``` for more options. |
+| -d | An integer to specify the objective function input dimensionality. Only required for scalable synthetic functions, e.g., dtlz2, zdt1, etc. See ```_test_functions/get_function.py``` for more options. |
+| -m | An integer to specify the number of objectives. Only required for some synthetic functions, e.g., dtlz2, etc. See ```_test_functions/get_function.py``` for more options. |
 | -n | An integer to specify the iteration budget. |
 | -b | (Optional) An integer to specify the batch size. Default value is ```10``` |
 | --n_beta | (Optional) An integer to specify the number of discretized points on the approximated CHIM. Default value is ```20``` |
@@ -49,8 +49,8 @@ To produce the main experimental results in the paper (Figures 2, 3, 8 and 9), r
 
 This code implementation uses materials from the following public repositories to implemenent the first order approximation step [1] and the qHVI acquisition function [2]. We thank the respective repository maintainers.
 
-[1]. DGEMO: Konakovic Lukovic, M., Tian, Y., & Matusik, W. (2020). Diversity-guided multi-objective bayesian optimization with batch evaluations. Advances in Neural Information Processing Systems, 33, (NeurIPS).
+[1] DGEMO: Konakovic Lukovic, M., Tian, Y., & Matusik, W. (2020). Diversity-guided multi-objective bayesian optimization with batch evaluations. Advances in Neural Information Processing Systems, 33, (NeurIPS).
    Code repo: https://github.com/yunshengtian/DGEMO
 
-[2]. qEHVI: Daulton, S., Balandat, M., & Bakshy, E. (2020). Differentiable expected hypervolume improvement for parallel multi-objective Bayesian optimization. Advances in Neural Information Processing Systems, 33, (NeurIPS).
+[2] qEHVI: Daulton, S., Balandat, M., & Bakshy, E. (2020). Differentiable expected hypervolume improvement for parallel multi-objective Bayesian optimization. Advances in Neural Information Processing Systems, 33, (NeurIPS).
    Code repo: https://github.com/pytorch/botorch
