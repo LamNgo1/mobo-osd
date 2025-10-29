@@ -2,7 +2,7 @@
 
 ## Overview
 
-Implementation code for paper ***MOBO-OSD: Batch Multi-Objective Bayesian Optimization via Orthogonal Search Directions*** published in *The 39th Annual Conference on Neural Information Processing Systems (NeurIPS-2025)*. The manuscript will be available soon.
+Implementation code for paper ***MOBO-OSD: Batch Multi-Objective Bayesian Optimization via Orthogonal Search Directions*** published in *The 39th Annual Conference on Neural Information Processing Systems (NeurIPS-2025)*. The manuscript can be found on [arXiv](https://arxiv.org/abs/2510.20872).
 
 ![illustration of boids](mobo-osd-illustration-github.png)
 
